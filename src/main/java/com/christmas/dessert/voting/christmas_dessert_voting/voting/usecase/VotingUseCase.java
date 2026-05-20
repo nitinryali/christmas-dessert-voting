@@ -5,6 +5,7 @@ import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.Subsc
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.VotingDTO;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.VotingId;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.VotingRequestDTO;
+import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.VotingResultsDTO;
 
 import java.util.List;
 
@@ -14,4 +15,5 @@ public interface VotingUseCase {
     VotingDTO getVotingById(VotingId votingId);
     void updateVoting(VotingId votingId, VotingRequestDTO votingRequestDTO);
     void subscribeDessert(VotingId votingId, SubscribeDessertRequestDTO subscribeDessertRequestDTO);
+    VotingResultsDTO getVotingResults(VotingId votingId);
 }

@@ -1,11 +1,13 @@
 package com.christmas.dessert.voting.christmas_dessert_voting.voting.usecase.impl;
 
+import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.DessertResultDTO;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.OwnerId;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.SubscribeDessertRequestDTO;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.Voting;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.VotingDTO;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.VotingId;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.VotingRequestDTO;
+import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.VotingResultsDTO;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.exception.VotingNotFoundException;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.infrastructure.VotingRepository;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.mapper.VotingMapper;
@@ -16,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -75,5 +78,21 @@ public class VotingUseCaseImpl implements VotingUseCase {
         voting.setNumberOfParticipants(voting.getNumberOfParticipants() + 1);
         votingRepository.save(voting);
         log.debug("Success on subscribing dessert: {} to voting: {}", subscribeDessertRequestDTO.name(), votingId);
+    }
+
+    @Override
+    public VotingResultsDTO getVotingResults(VotingId votingId) {
+        Voting voting = votingRepository.findById(votingId)
+                .orElseThrow(() -> new VotingNotFoundException(VOTING_NOT_FOUND_MESSAGE + votingId));
+        List<DessertResultDTO> results = voting.getSubscribedDesserts().stream()
+                .sorted((d1, d2) -> Integer.compare(d2.getNumberOfVotes(), d1.getNumberOfVotes()))
+                .map(dessert -> new DessertResultDTO(
+                        dessert.getDessertId().id(),
+                        dessert.getName(),
+                        dessert.getNumberOfVotes(),
+                        dessert.getVotePosition()))
+                .collect(Collectors.toList());
+        log.debug("Success on retrieving voting results for voting: {}", votingId);
+        return new VotingResultsDTO(voting.getId().id(), voting.getName(), results);
     }
 }

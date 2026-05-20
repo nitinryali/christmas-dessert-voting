@@ -1,11 +1,13 @@
 package com.christmas.dessert.voting.christmas_dessert_voting.voting.web;
 
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.DessertId;
+import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.DessertResultDTO;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.OwnerId;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.SubscribeDessertRequestDTO;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.VotingDTO;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.VotingId;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.VotingRequestDTO;
+import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.VotingResultsDTO;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.usecase.VotingUseCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -102,5 +104,22 @@ class VotingControllerTest {
 
         verify(votingUseCase).subscribeDessert(eq(votingId), eq(subscribeDessertRequestDTO));
         assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
+    }
+
+    @Test
+    void shouldGetVotingResultsSuccessfully() {
+        VotingId votingId = new VotingId();
+        List<DessertResultDTO> results = List.of(
+                new DessertResultDTO(new java.util.UUID(0, 1), "Tiramisu", 5, 1),
+                new DessertResultDTO(new java.util.UUID(0, 2), "Panettone", 3, 2)
+        );
+        VotingResultsDTO votingResultsDTO = new VotingResultsDTO(new java.util.UUID(0, 1), "Christmas Voting", results);
+        when(votingUseCase.getVotingResults(votingId)).thenReturn(votingResultsDTO);
+
+        ResponseEntity<VotingResultsDTO> response = votingController.getVotingResults(votingId);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(votingResultsDTO, response.getBody());
+        verify(votingUseCase).getVotingResults(eq(votingId));
     }
 }

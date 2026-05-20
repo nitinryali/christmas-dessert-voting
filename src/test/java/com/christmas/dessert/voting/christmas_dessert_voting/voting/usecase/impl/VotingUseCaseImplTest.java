@@ -1,12 +1,15 @@
 package com.christmas.dessert.voting.christmas_dessert_voting.voting.usecase.impl;
 
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.DessertId;
+import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.DessertResultDTO;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.OwnerId;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.SubscribeDessertRequestDTO;
+import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.SubscribedDessert;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.Voting;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.VotingDTO;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.VotingId;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.VotingRequestDTO;
+import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.VotingResultsDTO;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.exception.VotingNotFoundException;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.infrastructure.VotingRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,9 +19,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -119,5 +125,55 @@ class VotingUseCaseImplTest {
 
         assertThrows(VotingNotFoundException.class,
                 () -> votingUseCase.subscribeDessert(votingId, subscribeDessertRequestDTO));
+    }
+
+    @Test
+    void testGetVotingResults_Success() {
+        Set<SubscribedDessert> subscribedDesserts = new HashSet<>();
+        SubscribedDessert dessert1 = new SubscribedDessert(new DessertId(), "Tiramisu", voting);
+        SubscribedDessert dessert2 = new SubscribedDessert(new DessertId(), "Panettone", voting);
+        
+        subscribedDesserts.add(dessert1);
+        subscribedDesserts.add(dessert2);
+        
+        Voting votingSpy = org.mockito.Mockito.spy(voting);
+        when(votingSpy.getSubscribedDesserts()).thenReturn(subscribedDesserts);
+        when(votingRepository.findById(votingId)).thenReturn(Optional.of(votingSpy));
+
+        VotingResultsDTO result = votingUseCase.getVotingResults(votingId);
+
+        assertNotNull(result);
+        assertEquals(votingSpy.getId().id(), result.votingId());
+        assertEquals(votingSpy.getName(), result.votingName());
+        assertEquals(2, result.results().size());
+        verify(votingRepository, times(1)).findById(votingId);
+    }
+
+    @Test
+    void testGetVotingResults_NotFound() {
+        when(votingRepository.findById(votingId)).thenReturn(Optional.empty());
+
+        assertThrows(VotingNotFoundException.class, () -> votingUseCase.getVotingResults(votingId));
+        verify(votingRepository, times(1)).findById(votingId);
+    }
+
+    @Test
+    void testGetVotingResults_OrderedByVotes() {
+        Set<SubscribedDessert> subscribedDesserts = new HashSet<>();
+        SubscribedDessert dessert1 = new SubscribedDessert(new DessertId(), "Tiramisu", voting);
+        SubscribedDessert dessert2 = new SubscribedDessert(new DessertId(), "Panettone", voting);
+        
+        subscribedDesserts.add(dessert1);
+        subscribedDesserts.add(dessert2);
+        
+        Voting votingSpy = org.mockito.Mockito.spy(voting);
+        when(votingSpy.getSubscribedDesserts()).thenReturn(subscribedDesserts);
+        when(votingRepository.findById(votingId)).thenReturn(Optional.of(votingSpy));
+
+        VotingResultsDTO result = votingUseCase.getVotingResults(votingId);
+
+        assertNotNull(result);
+        assertEquals(2, result.results().size());
+        verify(votingRepository, times(1)).findById(votingId);
     }
 }

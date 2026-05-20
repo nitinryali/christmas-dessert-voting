@@ -5,6 +5,7 @@ import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.Subsc
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.VotingId;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.VotingRequestDTO;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.VotingDTO;
+import com.christmas.dessert.voting.christmas_dessert_voting.voting.domain.VotingResultsDTO;
 import com.christmas.dessert.voting.christmas_dessert_voting.voting.usecase.VotingUseCase;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -70,6 +71,14 @@ public class VotingController {
         votingUseCase.subscribeDessert(id, subscribeDessertRequestDTO);
         log.info("{} was subscribed successfully", subscribeDessertRequestDTO.name());
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+
+    @GetMapping("/{id}/results")
+    public ResponseEntity<VotingResultsDTO> getVotingResults(@PathVariable("id") VotingId votingId) {
+        log.info("Get voting results request received");
+        VotingResultsDTO votingResultsDTO = votingUseCase.getVotingResults(votingId);
+        log.info("Voting results retrieved successfully");
+        return new ResponseEntity<>(votingResultsDTO, HttpStatus.OK);
     }
 
     private OwnerId getAuthenticatedId(Authentication authentication) {
